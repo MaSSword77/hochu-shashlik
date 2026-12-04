@@ -397,25 +397,34 @@
 
     $("menuGrid").innerHTML = items
       .map((item) => {
+        const isOut = item.available === false;
         const qty = getItemQty(item.id);
-        const canOrder = hasNum(item.price);
-        const actionHtml = !canOrder
-          ? ""
-          : qty > 0
-            ? `<div class="qty-stepper" data-id="${item.id}">
-                 <button type="button" class="qty-btn" data-delta="-1" aria-label="Уменьшить">−</button>
-                 <span class="qty-val ads-tabular">${qty}</span>
-                 <button type="button" class="qty-btn" data-delta="1" aria-label="Увеличить">+</button>
-               </div>`
-            : `<button type="button" class="ads-btn ads-btn-primary" data-add-id="${item.id}">+ В корзину</button>`;
+        const canOrder = hasNum(item.price) && !isOut;
+        const actionHtml = isOut
+          ? `<button type="button" class="ads-btn ads-btn-secondary" disabled>Нет в наличии</button>`
+          : !canOrder
+            ? ""
+            : qty > 0
+              ? `<div class="qty-stepper" data-id="${item.id}">
+                   <button type="button" class="qty-btn" data-delta="-1" aria-label="Уменьшить">−</button>
+                   <span class="qty-val ads-tabular">${qty}</span>
+                   <button type="button" class="qty-btn" data-delta="1" aria-label="Увеличить">+</button>
+                 </div>`
+              : `<button type="button" class="ads-btn ads-btn-primary" data-add-id="${item.id}">+ В корзину</button>`;
+
+        const badgeHtml = isOut
+          ? `<span class="menu-card-badge is-out">Нет в наличии</span>`
+          : hasText(item.badge)
+            ? `<span class="menu-card-badge">${item.badge}</span>`
+            : "";
 
         return `
-          <article class="menu-card">
+          <article class="menu-card ${isOut ? "is-unavailable" : ""}">
             ${
               hasText(item.image)
                 ? `<div class="menu-card-media">
                      <img src="${item.image}" alt="${item.name}" />
-                     ${hasText(item.badge) ? `<span class="menu-card-badge">${item.badge}</span>` : ""}
+                     ${badgeHtml}
                    </div>`
                 : ""
             }
@@ -427,7 +436,7 @@
               ${hasText(item.desc) ? `<p class="menu-card-desc">${item.desc}</p>` : `<div style="flex:1;"></div>`}
               <div class="menu-card-footer">
                 <div class="price-wrap ads-tabular">
-                  ${canOrder ? `<span class="price-now">${fmt(item.price)}</span>` : ""}
+                  ${hasNum(item.price) ? `<span class="price-now">${fmt(item.price)}</span>` : ""}
                   ${hasNum(item.oldPrice) ? `<span class="price-old">${fmt(item.oldPrice)}</span>` : ""}
                 </div>
                 ${actionHtml}
@@ -659,6 +668,61 @@
     $("calcTotalPrice").textContent = fmt(total);
   }
 
+  // --- Live Menu Loader (Server api.php -> localStorage -> config.js) ---
+  async function loadLiveMenuOverrides() {
+    const localKey = `horeca_menu_${config.id || "default"}`;
+    let overrideMenu = null;
+
+    try {
+      const res = await fetch("./api.php?action=menu", { cache: "no-store" });
+      if (res.ok) {
+        const ct = res.headers.get("content-type") || "";
+        if (ct.includes("application/json")) {
+          const data = await res.json();
+          if (data && data.ok && Array.isArray(data.menu)) {
+            overrideMenu = data.menu;
+          }
+        }
+      }
+    } catch (_) {}
+
+    if (!overrideMenu) {
+      try {
+        const raw = localStorage.getItem(localKey);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) overrideMenu = parsed;
+        }
+      } catch (_) {}
+    }
+
+    if (overrideMenu) {
+      config.menu = overrideMenu;
+      toggleEl($("menu"), overrideMenu.length > 0);
+      toggleNavHref("#menu", overrideMenu.length > 0);
+      toggleEl($("openCartBtn"), overrideMenu.length > 0);
+      renderMenu();
+    }
+  }
+
+  async function sendOrderToServer(orderRecord) {
+    try {
+      const res = await fetch("./api.php?action=create_order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(orderRecord)
+      });
+      if (res.ok) {
+        const ct = res.headers.get("content-type") || "";
+        if (ct.includes("application/json")) {
+          const data = await res.json();
+          return Boolean(data && data.ok);
+        }
+      }
+    } catch (_) {}
+    return false;
+  }
+
   // --- Order Persistence & Owner Telegram Bot Delivery ---
   function getOrdersKey() {
     return `horeca_orders_${config.id || "default"}`;
@@ -791,7 +855,10 @@
     };
 
     saveOrderLocally(orderRecord);
-    const tgRes = await sendToTelegramBot(text);
+    const [serverSaved, tgRes] = await Promise.all([
+      sendOrderToServer(orderRecord),
+      sendToTelegramBot(text)
+    ]);
 
     if (btn) {
       btn.disabled = false;
@@ -802,8 +869,10 @@
     if ($("orderReceipt")) {
       $("receiptTitle").textContent = `Заказ #${orderId} оформлен`;
       $("receiptSubtitle").textContent = tgRes.sent
-        ? "Заказ мгновенно отправлен на кухню в Telegram. Ожидайте звонка оператора для подтверждения."
-        : "Заказ сохранён в системе кафе. Для мгновенного подтверждения можно позвонить оператору.";
+        ? "Заказ мгновенно отправлен на кухню в Telegram. Ожидайте звонка оператора."
+        : serverSaved
+          ? "Заказ отправлен в панель менеджера. Ожидайте звонка оператора для подтверждения."
+          : "Заказ сохранён. Для быстрого подтверждения можно позвонить оператору.";
       $("receiptSummary").textContent = text;
       $("checkoutForm").hidden = true;
       $("cartItemsList").hidden = true;
@@ -1061,4 +1130,5 @@
   initTemplateBar();
   bindEvents();
   hydrateSite(activePresetKey);
+  loadLiveMenuOverrides();
 })();

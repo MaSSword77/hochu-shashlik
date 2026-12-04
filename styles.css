@@ -601,6 +601,20 @@ body::before {
   transform: translateY(-2px);
 }
 
+.menu-card.is-unavailable {
+  opacity: 0.62;
+}
+
+.menu-card.is-unavailable .menu-card-media img {
+  filter: grayscale(0.75);
+}
+
+.menu-card-badge.is-out {
+  background-color: var(--surface-elevated);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-strong);
+}
+
 .menu-card-media {
   position: relative;
   aspect-ratio: 4 / 3;
