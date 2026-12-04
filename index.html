@@ -284,7 +284,7 @@
           <span id="footerLegal">г. Муром, ул. Карла Маркса, 69А</span>
         </div>
         <div class="footer-links">
-          <a href="./admin.html" class="footer-link-btn">Панель владельца</a>
+          <button type="button" id="openManagerPinBtn" class="footer-link-btn">Панель менеджера</button>
           <button type="button" class="footer-link-btn" data-legal="privacy">Политика конфиденциальности</button>
           <button type="button" class="footer-link-btn" data-legal="offer">Публичная оферта</button>
         </div>
@@ -413,6 +413,27 @@
         </div>
         <div id="legalModalBody" class="modal-body"></div>
       </div>
+    </div>
+
+    <!-- Manager PIN Modal -->
+    <div id="managerPinOverlay" class="modal-overlay" hidden>
+      <form id="managerPinForm" class="modal-box" style="width:min(380px, 100%);" role="dialog" aria-modal="true" aria-labelledby="managerPinTitle">
+        <div class="modal-head">
+          <h3 id="managerPinTitle" class="ads-h3" style="margin:0;">Панель менеджера</h3>
+          <button id="closeManagerPinBtn" type="button" class="icon-btn" aria-label="Закрыть окно">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <p style="margin:0; font-size:13.5px; color:var(--text-secondary);">Введите PIN-код для перехода в панель менеджера.</p>
+          <input id="managerPinInput" type="password" inputmode="numeric" class="ads-input" placeholder="PIN-код" autocomplete="off" required />
+          <div id="managerPinError" class="form-error"></div>
+          <button type="submit" class="ads-btn ads-btn-primary ads-btn-lg" style="width:100%;">Войти</button>
+        </div>
+      </form>
     </div>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>

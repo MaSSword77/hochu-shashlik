@@ -22,7 +22,7 @@
   document.documentElement.setAttribute("data-font-pair", config.fontPair || "street");
 
   if ($("adminLogoMark")) $("adminLogoMark").textContent = config.brand?.logoMark || "ХШ";
-  if ($("adminBrandName")) $("adminBrandName").textContent = `${config.brand?.name || "САЙТ"} · ВЛАДЕЛЕЦ`;
+  if ($("adminBrandName")) $("adminBrandName").textContent = `${config.brand?.name || "САЙТ"} · МЕНЕДЖЕР`;
 
   let toastTimer;
   function showToast(msg) {
