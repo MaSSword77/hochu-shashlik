@@ -1032,6 +1032,16 @@
       openCart();
     });
 
+    // Copy phone & show toast on desktop when clicking tel: links
+    ["headerPhone", "mobilePhone", "contactCallBtn", "receiptCallBtn"].forEach((id) => {
+      $(id)?.addEventListener("click", () => {
+        const phone = config.contacts?.phone;
+        if (!phone) return;
+        navigator.clipboard?.writeText(phone).catch(() => {});
+        showToast(`Номер ${phone} скопирован`);
+      });
+    });
+
     document.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-legal]");
       if (btn) openLegal(btn.dataset.legal);
