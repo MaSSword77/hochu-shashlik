@@ -157,6 +157,11 @@ const HOCHU_SHASHLYK_CONFIG = {
   legal: {
     companyName: "«Хочу шашлык»",
     inn: ""
+  },
+  owner: {
+    pin: "1234",
+    telegramBotToken: "",
+    telegramChatId: ""
   }
 };
 

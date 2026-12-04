@@ -1454,8 +1454,58 @@
 }
 
 .checkout-secondary-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.checkout-secondary-row > button {
+  flex: 1 1 120px;
+}
+
+/* --- Order Confirmation Receipt --- */
+.order-receipt {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border-radius: var(--radius-md);
+  background-color: var(--surface-elevated);
+  border: 1px solid var(--border-strong);
+}
+
+.receipt-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background-color: color-mix(in srgb, var(--success) 18%, transparent);
+  color: var(--success);
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  place-items: center;
+}
+
+.receipt-sub {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+}
+
+.receipt-pre {
+  margin: 0;
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  color: var(--text);
+}
+
+.receipt-actions {
+  display: flex;
+  flex-direction: column;
   gap: 8px;
 }
 

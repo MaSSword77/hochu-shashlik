@@ -159,7 +159,7 @@ html[data-font-pair="engineering"] {
 
 html[data-font-pair="street"] {
   --font-display: "Bebas Neue Pro", "Right Grotesk", Impact, sans-serif;
-  --font-body: "Helvetica", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 html[data-font-pair="editorial"] {

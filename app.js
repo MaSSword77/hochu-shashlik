@@ -346,9 +346,12 @@
     }
 
     // Checkout channel buttons — hide channels without real credentials
-    const tgSubmitBtn = document.querySelector('#checkoutForm button[data-channel="telegram"]');
-    toggleEl(tgSubmitBtn, hasTg);
+    toggleEl($("sendTgOrderBtn"), hasTg);
     toggleEl($("sendWaOrderBtn"), hasWa);
+    if ($("receiptCallBtn")) {
+      $("receiptCallBtn").href = contacts.phoneHref || "#";
+      toggleEl($("receiptCallBtn"), hasPhone);
+    }
 
     // Footer
     if ($("footerBrandName")) $("footerBrandName").textContent = brand.name || "";
@@ -556,6 +559,7 @@
   }
 
   function openCart() {
+    if (cart.length > 0) resetReceiptView();
     $("cartOverlay").hidden = false;
     $("cartDrawer").hidden = false;
     document.body.style.overflow = "hidden";
@@ -655,8 +659,48 @@
     $("calcTotalPrice").textContent = fmt(total);
   }
 
+  // --- Order Persistence & Owner Telegram Bot Delivery ---
+  function getOrdersKey() {
+    return `horeca_orders_${config.id || "default"}`;
+  }
+
+  function getBotSettings() {
+    let saved = {};
+    try {
+      saved = JSON.parse(localStorage.getItem(`horeca_bot_${config.id || "default"}`) || "{}");
+    } catch (_) {}
+    return {
+      token: (saved.token || config.owner?.telegramBotToken || "").trim(),
+      chatId: (saved.chatId || config.owner?.telegramChatId || "").trim()
+    };
+  }
+
+  function saveOrderLocally(order) {
+    try {
+      const key = getOrdersKey();
+      const list = JSON.parse(localStorage.getItem(key) || "[]");
+      list.unshift(order);
+      localStorage.setItem(key, JSON.stringify(list.slice(0, 200)));
+    } catch (_) {}
+  }
+
+  async function sendToTelegramBot(text) {
+    const { token, chatId } = getBotSettings();
+    if (!token || !chatId) return { sent: false, reason: "not_configured" };
+    try {
+      const res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_id: chatId, text })
+      });
+      return { sent: res.ok };
+    } catch (_) {
+      return { sent: false, reason: "network" };
+    }
+  }
+
   // --- Order Message Builder ---
-  function buildOrderMessage() {
+  function buildOrderMessage(orderId) {
     const name = $("custName").value.trim();
     const phone = $("custPhone").value.trim();
     const address = $("custAddress").value.trim();
@@ -664,7 +708,7 @@
     const { subtotal, discount, deliveryFee, total, hasDeliveryRules } = computeTotals();
 
     const lines = [
-      `Новый заказ — ${config.brand?.name || ""}`,
+      `Заказ #${orderId || "НОВЫЙ"} — ${config.brand?.name || ""}`,
       `Способ: ${deliveryMode === "delivery" ? "Доставка" : "Самовывоз"}`,
       `Имя: ${name}`,
       `Телефон: ${phone}`
@@ -713,6 +757,71 @@
       return false;
     }
     return true;
+  }
+
+  let lastReceiptText = "";
+
+  async function submitPrimaryOrder() {
+    if (!validateCheckout()) return;
+    const btn = $("submitOrderBtn");
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "Отправляем заказ...";
+    }
+
+    const orderId = String(Math.floor(1000 + Math.random() * 9000));
+    const totals = computeTotals();
+    const text = buildOrderMessage(orderId);
+    lastReceiptText = text;
+
+    const orderRecord = {
+      id: orderId,
+      createdAt: new Date().toISOString(),
+      status: "new",
+      mode: deliveryMode,
+      name: $("custName").value.trim(),
+      phone: $("custPhone").value.trim(),
+      address: deliveryMode === "delivery" ? $("custAddress").value.trim() : "",
+      comment: $("custComment").value.trim(),
+      items: cart.map((i) => ({ ...i })),
+      subtotal: totals.subtotal,
+      discount: totals.discount,
+      deliveryFee: totals.deliveryFee,
+      total: totals.total
+    };
+
+    saveOrderLocally(orderRecord);
+    const tgRes = await sendToTelegramBot(text);
+
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = "Оформить заказ";
+    }
+
+    // Show Receipt inside drawer
+    if ($("orderReceipt")) {
+      $("receiptTitle").textContent = `Заказ #${orderId} оформлен`;
+      $("receiptSubtitle").textContent = tgRes.sent
+        ? "Заказ мгновенно отправлен на кухню в Telegram. Ожидайте звонка оператора для подтверждения."
+        : "Заказ сохранён в системе кафе. Для мгновенного подтверждения можно позвонить оператору.";
+      $("receiptSummary").textContent = text;
+      $("checkoutForm").hidden = true;
+      $("cartItemsList").hidden = true;
+      toggleEl($("upsellBlock"), false);
+      $("orderReceipt").hidden = false;
+    }
+
+    cart = [];
+    renderMenu();
+    renderCart();
+    showToast(`Заказ #${orderId} оформлен`);
+  }
+
+  function resetReceiptView() {
+    if ($("orderReceipt")) $("orderReceipt").hidden = true;
+    if ($("checkoutForm")) $("checkoutForm").hidden = false;
+    if ($("cartItemsList")) $("cartItemsList").hidden = false;
+    renderUpsells();
   }
 
   function sendOrder(channel) {
@@ -873,12 +982,19 @@
 
     $("checkoutForm")?.addEventListener("submit", (e) => {
       e.preventDefault();
-      if (hasText(config.contacts?.telegramUsername)) sendOrder("telegram");
-      else if (hasText(config.contacts?.whatsappPhone)) sendOrder("whatsapp");
-      else sendOrder("copy");
+      submitPrimaryOrder();
     });
+    $("sendTgOrderBtn")?.addEventListener("click", () => sendOrder("telegram"));
     $("sendWaOrderBtn")?.addEventListener("click", () => sendOrder("whatsapp"));
     $("copyOrderBtn")?.addEventListener("click", () => sendOrder("copy"));
+    $("receiptCopyBtn")?.addEventListener("click", () => {
+      navigator.clipboard?.writeText(lastReceiptText).catch(() => {});
+      showToast("Чек скопирован");
+    });
+    $("receiptNewOrderBtn")?.addEventListener("click", () => {
+      resetReceiptView();
+      closeCart();
+    });
 
     $("calcUnitsRange")?.addEventListener("input", (e) => {
       calcState.units = Number(e.target.value);

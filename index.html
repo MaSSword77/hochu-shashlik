@@ -284,6 +284,7 @@
           <span id="footerLegal">г. Муром, ул. Карла Маркса, 69А</span>
         </div>
         <div class="footer-links">
+          <a href="./admin.html" class="footer-link-btn">Панель владельца</a>
           <button type="button" class="footer-link-btn" data-legal="privacy">Политика конфиденциальности</button>
           <button type="button" class="footer-link-btn" data-legal="offer">Публичная оферта</button>
         </div>
@@ -369,15 +370,32 @@
           </div>
 
           <div class="checkout-actions">
-            <button type="submit" data-channel="telegram" class="ads-btn ads-btn-primary ads-btn-lg checkout-submit">
-              Отправить заказ в Telegram
+            <button type="submit" id="submitOrderBtn" class="ads-btn ads-btn-primary ads-btn-lg checkout-submit">
+              Оформить заказ
             </button>
             <div class="checkout-secondary-row">
-              <button type="button" id="sendWaOrderBtn" class="ads-btn ads-btn-secondary">В WhatsApp</button>
-              <button type="button" id="copyOrderBtn" class="ads-btn ads-btn-secondary">Скопировать текст</button>
+              <button type="button" id="sendTgOrderBtn" class="ads-btn ads-btn-secondary" hidden>В Telegram</button>
+              <button type="button" id="sendWaOrderBtn" class="ads-btn ads-btn-secondary" hidden>В WhatsApp</button>
+              <button type="button" id="copyOrderBtn" class="ads-btn ads-btn-secondary">Скопировать чек</button>
             </div>
           </div>
         </form>
+
+        <div id="orderReceipt" class="order-receipt" hidden>
+          <div class="receipt-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <h3 id="receiptTitle" class="ads-h3" style="margin:0;">Заказ #0000 оформлен</h3>
+          <p id="receiptSubtitle" class="receipt-sub">Заказ сохранён и передан в обработку.</p>
+          <pre id="receiptSummary" class="receipt-pre"></pre>
+          <div class="receipt-actions">
+            <a id="receiptCallBtn" href="#" class="ads-btn ads-btn-primary">Позвонить в кафе</a>
+            <button type="button" id="receiptCopyBtn" class="ads-btn ads-btn-secondary">Скопировать чек</button>
+            <button type="button" id="receiptNewOrderBtn" class="ads-btn ads-btn-secondary">Собрать новый заказ</button>
+          </div>
+        </div>
       </div>
     </aside>
 

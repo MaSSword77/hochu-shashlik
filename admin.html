@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="ru" data-theme="obsidian-amber" data-font-pair="street">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Панель владельца — Заказы и уведомления</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <style>
+      .admin-shell {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+      .pin-screen {
+        flex: 1;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+      }
+      .pin-card {
+        width: min(380px, 100%);
+        background-color: var(--surface-elevated);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-lg);
+        padding: 28px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .admin-main {
+        padding: 32px 0 64px;
+        flex: 1;
+      }
+      .admin-kpis {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 14px;
+        margin-bottom: 28px;
+      }
+      .kpi-box {
+        background-color: var(--surface-elevated);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 18px 20px;
+      }
+      .kpi-box small {
+        display: block;
+        font-size: 12px;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      .kpi-box strong {
+        font-family: var(--font-display);
+        font-size: 30px;
+        line-height: 1.05;
+      }
+      .admin-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+      .orders-list {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .order-card {
+        background-color: var(--surface-elevated);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-md);
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .order-card.status-new {
+        border-left: 4px solid var(--accent);
+      }
+      .order-card.status-cooking {
+        border-left: 4px solid var(--warning);
+      }
+      .order-card.status-done {
+        border-left: 4px solid var(--success);
+        opacity: 0.78;
+      }
+      .order-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .order-id-wrap {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .order-id {
+        font-family: var(--font-display);
+        font-size: 22px;
+      }
+      .status-pill {
+        padding: 4px 10px;
+        border-radius: var(--radius-pill);
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+      .status-pill.is-new {
+        background-color: var(--accent-soft);
+        color: var(--accent);
+      }
+      .status-pill.is-cooking {
+        background-color: rgba(230, 162, 60, 0.16);
+        color: var(--warning);
+      }
+      .status-pill.is-done {
+        background-color: rgba(78, 168, 112, 0.16);
+        color: var(--success);
+      }
+      .order-meta-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 10px;
+        font-size: 13.5px;
+        color: var(--text-secondary);
+      }
+      .order-meta-grid strong {
+        color: var(--text);
+      }
+      .order-items-box {
+        padding: 12px 14px;
+        border-radius: var(--radius-sm);
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        font-size: 13.5px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .order-item-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .order-foot {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding-top: 10px;
+        border-top: 1px solid var(--border);
+      }
+      .order-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .tg-setup-card {
+        background-color: var(--surface-elevated);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        max-width: 680px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .tg-steps {
+        margin: 0;
+        padding-left: 18px;
+        font-size: 13.5px;
+        color: var(--text-secondary);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+    </style>
+  </head>
+  <body class="bg-grain">
+    <div class="admin-shell">
+      <header class="site-header">
+        <div class="ads-container header-inner">
+          <div class="brand-lockup">
+            <span id="adminLogoMark" class="brand-mark">ХШ</span>
+            <span class="brand-text">
+              <strong id="adminBrandName">ПАНЕЛЬ ВЛАДЕЛЬЦА</strong>
+              <small>Приём заказов и Telegram-уведомления</small>
+            </span>
+          </div>
+          <div class="header-actions">
+            <a href="./index.html" class="ads-btn ads-btn-secondary">На сайт</a>
+            <button id="logoutBtn" type="button" class="ads-btn ads-btn-secondary" hidden>Выйти</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- PIN Gate -->
+      <section id="pinScreen" class="pin-screen">
+        <form id="pinForm" class="pin-card">
+          <div class="ads-eyebrow">ДОСТУП ДЛЯ КУХНИ И ВЛАДЕЛЬЦА</div>
+          <h1 class="ads-h2" style="margin:0;">Вход в панель</h1>
+          <p class="ads-lead" style="font-size:14px;">Введите PIN-код из настроек сайта (по умолчанию: <strong>1234</strong>).</p>
+          <input id="pinInput" type="password" inputmode="numeric" class="ads-input" placeholder="PIN-код" autocomplete="off" required />
+          <div id="pinError" class="form-error"></div>
+          <button type="submit" class="ads-btn ads-btn-primary ads-btn-lg">Войти</button>
+        </form>
+      </section>
+
+      <!-- Dashboard -->
+      <main id="adminMain" class="admin-main" hidden>
+        <div class="ads-container">
+          <div class="admin-kpis ads-tabular">
+            <div class="kpi-box">
+              <small>Новые заказы</small>
+              <strong id="kpiNew" style="color:var(--accent);">0</strong>
+            </div>
+            <div class="kpi-box">
+              <small>Всего заказов</small>
+              <strong id="kpiTotal">0</strong>
+            </div>
+            <div class="kpi-box">
+              <small>Сумма заказов</small>
+              <strong id="kpiRevenue">0 ₽</strong>
+            </div>
+            <div class="kpi-box">
+              <small>Telegram-бот</small>
+              <strong id="kpiBotStatus" style="font-size:20px;">Не подключён</strong>
+            </div>
+          </div>
+
+          <div class="admin-tabs">
+            <div class="category-tabs">
+              <button type="button" class="cat-tab is-active" data-admin-view="orders">Лента заказов</button>
+              <button type="button" class="cat-tab" data-admin-view="telegram">Настройка Telegram-бота</button>
+            </div>
+            <div class="order-actions">
+              <button id="demoOrderBtn" type="button" class="ads-btn ads-btn-secondary">+ Тестовый заказ</button>
+              <button id="refreshOrdersBtn" type="button" class="ads-btn ads-btn-secondary">Обновить</button>
+            </div>
+          </div>
+
+          <!-- Orders View -->
+          <div id="ordersView">
+            <div id="statusFilterBar" class="category-tabs" style="margin-bottom:16px;">
+              <button type="button" class="cat-tab is-active" data-status-filter="all">Все</button>
+              <button type="button" class="cat-tab" data-status-filter="new">Новые</button>
+              <button type="button" class="cat-tab" data-status-filter="cooking">Готовятся</button>
+              <button type="button" class="cat-tab" data-status-filter="done">Выданы</button>
+            </div>
+            <div id="ordersList" class="orders-list"></div>
+          </div>
+
+          <!-- Telegram Bot Setup View -->
+          <div id="telegramView" hidden>
+            <form id="tgBotForm" class="tg-setup-card">
+              <div class="ads-eyebrow">МГНОВЕННАЯ СВЯЗЬ С КЛИЕНТОМ</div>
+              <h2 class="ads-h2" style="margin:0;">Приём заказов в ваш Telegram</h2>
+              <p style="margin:0; font-size:14px; color:var(--text-secondary);">
+                После подключения каждый заказ с любого телефона клиента будет за 1 секунду прилетать в ваш личный Telegram или рабочий чат кухни — бесплатно и без серверов.
+              </p>
+              <ol class="tg-steps">
+                <li>Откройте <strong>@BotFather</strong> в Telegram → команда <code>/newbot</code> → скопируйте выданный <strong>Bot Token</strong>.</li>
+                <li>Откройте созданного бота и нажмите <strong>Start</strong>, затем узнайте свой <strong>Chat ID</strong> через <strong>@userinfobot</strong>.</li>
+                <li>Вставьте оба значения ниже и нажмите «Сохранить и проверить» (для постоянной работы на всех устройствах пропишите их в <code>config.js</code>).</li>
+              </ol>
+
+              <div class="form-field">
+                <label for="botTokenInput">Telegram Bot Token</label>
+                <input id="botTokenInput" type="text" class="ads-input" placeholder="123456789:AAH..." />
+              </div>
+
+              <div class="form-field">
+                <label for="botChatIdInput">Chat ID владельца или группы кухни</label>
+                <input id="botChatIdInput" type="text" class="ads-input" placeholder="123456789 или -100..." />
+              </div>
+
+              <div id="botSaveStatus" class="promo-status"></div>
+
+              <div class="order-actions">
+                <button type="submit" class="ads-btn ads-btn-primary">Сохранить и отправить тест</button>
+                <button id="clearBotBtn" type="button" class="ads-btn ads-btn-secondary">Отключить бота</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script src="./config.js"></script>
+    <script src="./admin.js"></script>
+  </body>
+</html>
