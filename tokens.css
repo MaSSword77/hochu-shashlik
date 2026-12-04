@@ -1,0 +1,169 @@
+﻿@import "./fonts.css";
+
+/* ==========================================================================
+   ATELIER DESIGN SYSTEM (ADS) — Tokens & Theme Presets
+   Палитры основаны на Figma Design-it-PACK (без дефолтных цветов Tailwind).
+   ========================================================================== */
+
+:root {
+  /* Typography Pairs (Default: Engineering / Tech) */
+  --font-display: "Right Grotesk", "Helvetica", system-ui, sans-serif;
+  --font-body: "Inter", "Helvetica", system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, monospace;
+
+  /* Fluid Type Scale */
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 18px;
+  --text-xl: 22px;
+  --text-2xl: clamp(28px, 3vw, 36px);
+  --text-3xl: clamp(36px, 4.5vw, 54px);
+  --text-hero: clamp(44px, 6vw, 76px);
+
+  /* Spacing Scale (4px grid) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+
+  /* Layout */
+  --container-max: 1240px;
+  --container-prose: 760px;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  /* Motion (design-motion-principles) */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 150ms;
+  --dur-base: 240ms;
+  --dur-slow: 420ms;
+
+  /* Semantic Status Colors */
+  --success: #4ea870;
+  --warning: #e6a23c;
+  --danger: #d94b3d;
+
+  /* Default Theme: engineering-box (Figma R1C1: JET / SILVER / MUSTARD) */
+  --bg: #131517;
+  --surface: #1b1e22;
+  --surface-elevated: #23272c;
+  --surface-hover: #2b3036;
+  --text: #e9e6e0;
+  --text-secondary: #b7b3ab;
+  --muted: #84827c;
+  --accent: #f2cf4d;
+  --accent-hover: #f7db72;
+  --accent-ink: #131517;
+  --accent-soft: rgba(242, 207, 77, 0.12);
+  --border: rgba(228, 223, 217, 0.11);
+  --border-strong: rgba(228, 223, 217, 0.22);
+  --grid-line: rgba(228, 223, 217, 0.04);
+}
+
+/* Preset 1: Engineering Box (explicit) */
+html[data-theme="engineering-box"] {
+  --bg: #131517;
+  --surface: #1b1e22;
+  --surface-elevated: #23272c;
+  --surface-hover: #2b3036;
+  --text: #e9e6e0;
+  --text-secondary: #b7b3ab;
+  --muted: #84827c;
+  --accent: #f2cf4d;
+  --accent-hover: #f7db72;
+  --accent-ink: #131517;
+  --accent-soft: rgba(242, 207, 77, 0.12);
+  --border: rgba(228, 223, 217, 0.11);
+  --border-strong: rgba(228, 223, 217, 0.22);
+  --grid-line: rgba(228, 223, 217, 0.04);
+}
+
+/* Preset 2: Obsidian Amber (Figma R1C7 + Row 3 Col 2) */
+html[data-theme="obsidian-amber"] {
+  --bg: #161412;
+  --surface: #211d19;
+  --surface-elevated: #2b2520;
+  --surface-hover: #352d27;
+  --text: #f5efe6;
+  --text-secondary: #c9bfb2;
+  --muted: #9a8f82;
+  --accent: #ea4501;
+  --accent-hover: #ff5b17;
+  --accent-ink: #fff1d6;
+  --accent-soft: rgba(234, 69, 1, 0.14);
+  --border: rgba(245, 239, 230, 0.1);
+  --border-strong: rgba(245, 239, 230, 0.2);
+  --grid-line: rgba(255, 159, 29, 0.045);
+}
+
+/* Preset 3: Warm Editorial (Figma R4C4 + Row 1 Col 1) */
+html[data-theme="warm-editorial"] {
+  --bg: #f0eadc;
+  --surface: #e6decd;
+  --surface-elevated: #faf7f0;
+  --surface-hover: #ddd4c0;
+  --text: #25221b;
+  --text-secondary: #534d42;
+  --muted: #787164;
+  --accent: #c64f2d;
+  --accent-hover: #ab3f20;
+  --accent-ink: #faf7f0;
+  --accent-soft: rgba(198, 79, 45, 0.11);
+  --border: rgba(37, 34, 27, 0.12);
+  --border-strong: rgba(37, 34, 27, 0.24);
+  --grid-line: rgba(37, 34, 27, 0.05);
+  --success: #3c7a52;
+  --warning: #b87a1c;
+  --danger: #b83327;
+}
+
+/* Preset 4: Nordic Studio (Figma Row 2 Col 1 + Row 2 Col 3) */
+html[data-theme="nordic-studio"] {
+  --bg: #ecf4f7;
+  --surface: #e0ebf0;
+  --surface-elevated: #f8fbfc;
+  --surface-hover: #d4e2e9;
+  --text: #192853;
+  --text-secondary: #3f4e74;
+  --muted: #657396;
+  --accent: #d21624;
+  --accent-hover: #b2111d;
+  --accent-ink: #f8fbfc;
+  --accent-soft: rgba(210, 22, 36, 0.1);
+  --border: rgba(25, 40, 83, 0.12);
+  --border-strong: rgba(25, 40, 83, 0.24);
+  --grid-line: rgba(25, 40, 83, 0.05);
+  --success: #2f7d57;
+  --warning: #b87814;
+  --danger: #c61e2a;
+}
+
+/* Typography Pair Modifiers */
+html[data-font-pair="engineering"] {
+  --font-display: "Right Grotesk", "Helvetica", system-ui, sans-serif;
+  --font-body: "Inter", "Helvetica", system-ui, sans-serif;
+}
+
+html[data-font-pair="street"] {
+  --font-display: "Bebas Neue Pro", "Right Grotesk", Impact, sans-serif;
+  --font-body: "Helvetica", "Inter", system-ui, sans-serif;
+}
+
+html[data-font-pair="editorial"] {
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-body: "Inter", "Helvetica", system-ui, sans-serif;
+}
+
