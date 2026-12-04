@@ -1050,37 +1050,10 @@
     $("legalOverlay")?.addEventListener("click", (e) => {
       if (e.target === $("legalOverlay")) $("legalOverlay").hidden = true;
     });
-    // Manager Panel PIN gate before redirect
-    $("openManagerPinBtn")?.addEventListener("click", () => {
-      if ($("managerPinError")) $("managerPinError").textContent = "";
-      if ($("managerPinInput")) $("managerPinInput").value = "";
-      if ($("managerPinOverlay")) $("managerPinOverlay").hidden = false;
-      setTimeout(() => $("managerPinInput")?.focus(), 40);
-    });
-    $("closeManagerPinBtn")?.addEventListener("click", () => {
-      if ($("managerPinOverlay")) $("managerPinOverlay").hidden = true;
-    });
-    $("managerPinOverlay")?.addEventListener("click", (e) => {
-      if (e.target === $("managerPinOverlay")) $("managerPinOverlay").hidden = true;
-    });
-    $("managerPinForm")?.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const entered = ($("managerPinInput")?.value || "").trim();
-      const validPin = String(config.owner?.pin || "1234");
-      if (entered === validPin) {
-        sessionStorage.setItem(`horeca_admin_auth_${config.id || "default"}`, "1");
-        window.location.href = "./admin.html";
-      } else {
-        if ($("managerPinError")) $("managerPinError").textContent = "Неверный PIN-код";
-        $("managerPinInput")?.select();
-      }
-    });
-
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         closeCart();
         if ($("legalOverlay")) $("legalOverlay").hidden = true;
-        if ($("managerPinOverlay")) $("managerPinOverlay").hidden = true;
       }
     });
   }
